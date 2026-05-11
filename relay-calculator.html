@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>400mマイルリレー計算支援アプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .runner-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .runner-card {
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .runner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .runner-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .runner-header {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e9ecef;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto 30px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .calculate-btn:hover::before {
+            left: 100%;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            background: linear-gradient(145deg, #f8f9fa, #ffffff);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.06);
+            border: 1px solid #e9ecef;
+        }
+
+        .results-title {
+            font-size: 1.5em;
+            color: #495057;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f3f4;
+            transition: background-color 0.2s ease;
+        }
+
+        .result-item:hover {
+            background-color: rgba(102, 126, 234, 0.05);
+            padding-left: 8px;
+            padding-right: 8px;
+            margin-left: -8px;
+            margin-right: -8px;
+            border-radius: 4px;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.05em;
+        }
+
+        .total-time {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .total-time::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .subtitle {
+                font-size: 0.9em;
+            }
+            
+            main {
+                padding: 20px;
+            }
+            
+            .runner-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .runner-card {
+                padding: 15px;
+            }
+            
+            .runner-header {
+                font-size: 1.1em;
+            }
+            
+            input[type="number"] {
+                padding: 12px;
+                font-size: 16px; /* iOSでのズーム防止 */
+            }
+            
+            .calculate-btn {
+                padding: 18px 25px;
+                font-size: 1em;
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-card {
+                padding: 15px;
+            }
+            
+            .results-title {
+                font-size: 1.3em;
+            }
+            
+            .total-time {
+                padding: 15px;
+                font-size: 1.1em;
+            }
+            
+            .total-time div:last-child {
+                font-size: 1.3em;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            main {
+                padding: 15px;
+            }
+            
+            .runner-card {
+                padding: 12px;
+            }
+            
+            .input-group {
+                margin-bottom: 12px;
+            }
+            
+            label {
+                font-size: 0.9em;
+            }
+            
+            .result-item {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>400ｍマイルリレー計算支援アプリ　Beast 1-1</h1>
+            <p class="subtitle">このアプリの便利さ、みたけりゃ見してやるよ</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <div class="runner-grid">
+                    <div class="runner-card">
+                        <div class="runner-header">第1走者</div>
+                        <div class="input-group">
+                            <label for="runner1-0-100">0-100m (秒)</label>
+                            <input type="number" id="runner1-0-100" step="0.01" min="0" placeholder="例: 12.5">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner1-100-200">100-200m (秒)</label>
+                            <input type="number" id="runner1-100-200" step="0.01" min="0" placeholder="例: 11.8">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner1-200-300">200-300m (秒)</label>
+                            <input type="number" id="runner1-200-300" step="0.01" min="0" placeholder="例: 12.2">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner1-300-400">300-400m (秒)</label>
+                            <input type="number" id="runner1-300-400" step="0.01" min="0" placeholder="例: 13.1">
+                        </div>
+                    </div>
+
+                    <div class="runner-card">
+                        <div class="runner-header">第2走者</div>
+                        <div class="input-group">
+                            <label for="runner2-0-100">0-100m (秒)</label>
+                            <input type="number" id="runner2-0-100" step="0.01" min="0" placeholder="例: 12.3">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner2-100-200">100-200m (秒)</label>
+                            <input type="number" id="runner2-100-200" step="0.01" min="0" placeholder="例: 11.9">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner2-200-300">200-300m (秒)</label>
+                            <input type="number" id="runner2-200-300" step="0.01" min="0" placeholder="例: 12.4">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner2-300-400">300-400m (秒)</label>
+                            <input type="number" id="runner2-300-400" step="0.01" min="0" placeholder="例: 12.8">
+                        </div>
+                    </div>
+
+                    <div class="runner-card">
+                        <div class="runner-header">第3走者</div>
+                        <div class="input-group">
+                            <label for="runner3-0-100">0-100m (秒)</label>
+                            <input type="number" id="runner3-0-100" step="0.01" min="0" placeholder="例: 12.4">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner3-100-200">100-200m (秒)</label>
+                            <input type="number" id="runner3-100-200" step="0.01" min="0" placeholder="例: 11.7">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner3-200-300">200-300m (秒)</label>
+                            <input type="number" id="runner3-200-300" step="0.01" min="0" placeholder="例: 12.3">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner3-300-400">300-400m (秒)</label>
+                            <input type="number" id="runner3-300-400" step="0.01" min="0" placeholder="例: 12.9">
+                        </div>
+                    </div>
+
+                    <div class="runner-card">
+                        <div class="runner-header">第4走者</div>
+                        <div class="input-group">
+                            <label for="runner4-0-100">0-100m (秒)</label>
+                            <input type="number" id="runner4-0-100" step="0.01" min="0" placeholder="例: 12.6">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner4-100-200">100-200m (秒)</label>
+                            <input type="number" id="runner4-100-200" step="0.01" min="0" placeholder="例: 11.6">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner4-200-300">200-300m (秒)</label>
+                            <input type="number" id="runner4-200-300" step="0.01" min="0" placeholder="例: 12.1">
+                        </div>
+                        <div class="input-group">
+                            <label for="runner4-300-400">300-400m (秒)</label>
+                            <input type="number" id="runner4-300-400" step="0.01" min="0" placeholder="例: 13.0">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateResults()">計算を実行</button>
+            </section>
+
+            <section class="results-section hidden" id="results">
+                <h2 class="results-title">計算結果</h2>
+                
+                <div class="results-grid" id="individual-results">
+                    <!-- 個人結果がここに表示されます -->
+                </div>
+
+                <div class="total-time" id="total-time">
+                    <!-- チーム合計タイムがここに表示されます -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function calculateResults() {
+            const runners = [];
+            
+            // 各走者のデータを収集
+            for (let i = 1; i <= 4; i++) {
+                const runner = {
+                    name: `第${i}走者`,
+                    times: {
+                        '0-100': parseFloat(document.getElementById(`runner${i}-0-100`).value) || 0,
+                        '100-200': parseFloat(document.getElementById(`runner${i}-100-200`).value) || 0,
+                        '200-300': parseFloat(document.getElementById(`runner${i}-200-300`).value) || 0,
+                        '300-400': parseFloat(document.getElementById(`runner${i}-300-400`).value) || 0
+                    }
+                };
+                runners.push(runner);
+            }
+
+            // 結果表示エリア
+            const resultsContainer = document.getElementById('individual-results');
+            const totalTimeContainer = document.getElementById('total-time');
+            resultsContainer.innerHTML = '';
+
+            let totalTeamTime = 0;
+
+            // 各走者の結果を計算して表示
+            runners.forEach((runner, index) => {
+                const sectionTimes = runner.times;
+                
+                // 段階的な累積タイムを計算
+                const time0to200 = sectionTimes['0-100'] + sectionTimes['100-200'];
+                const time0to300 = time0to200 + sectionTimes['200-300'];
+                const time0to400 = time0to300 + sectionTimes['300-400'];
+
+                totalTeamTime += time0to400;
+
+                // 結果カードを作成
+                const resultCard = document.createElement('div');
+                resultCard.className = 'result-card';
+                resultCard.innerHTML = `
+                    <div class="result-title">${runner.name}</div>
+                    <div class="result-item">
+                        <span class="result-label">0-100m:</span>
+                        <span class="result-value">${formatTime(sectionTimes['0-100'])}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">100-200m:</span>
+                        <span class="result-value">${formatTime(sectionTimes['100-200'])}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">200-300m:</span>
+                        <span class="result-value">${formatTime(sectionTimes['200-300'])}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">300-400m:</span>
+                        <span class="result-value">${formatTime(sectionTimes['300-400'])}</span>
+                    </div>
+                    <div class="result-item" style="border-top: 2px solid #dee2e6; margin-top: 10px; padding-top: 10px;">
+                        <span class="result-label">0-200m:</span>
+                        <span class="result-value" style="color: #667eea;">${formatTime(time0to200)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">0-300m:</span>
+                        <span class="result-value" style="color: #667eea;">${formatTime(time0to300)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">0-400m:</span>
+                        <span class="result-value" style="color: #764ba2; font-size: 1.1em;">${formatTime(time0to400)}</span>
+                    </div>
+                `;
+                resultsContainer.appendChild(resultCard);
+            });
+
+            // 走者間の累積タイムを計算
+            let runner1Total = 0;
+            let runner1_2Total = 0;
+            let runner1_2_3Total = 0;
+            
+            if (runners[0]) {
+                runner1Total = runners[0].times['0-100'] + runners[0].times['100-200'] + runners[0].times['200-300'] + runners[0].times['300-400'];
+            }
+            if (runners[0] && runners[1]) {
+                const runner2Total = runners[1].times['0-100'] + runners[1].times['100-200'] + runners[1].times['200-300'] + runners[1].times['300-400'];
+                runner1_2Total = runner1Total + runner2Total;
+            }
+            if (runners[0] && runners[1] && runners[2]) {
+                const runner3Total = runners[2].times['0-100'] + runners[2].times['100-200'] + runners[2].times['200-300'] + runners[2].times['300-400'];
+                runner1_2_3Total = runner1_2Total + runner3Total;
+            }
+
+            // チーム合計タイムを表示
+            totalTimeContainer.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: bold; margin-bottom: 10px;">累積タイム</div>
+                    <div class="result-item">
+                        <span class="result-label">第1走者まで:</span>
+                        <span class="result-value" style="color: #667eea;">${formatTimeMinutes(runner1Total)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">第2走者まで:</span>
+                        <span class="result-value" style="color: #667eea;">${formatTimeMinutes(runner1_2Total)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">第3走者まで:</span>
+                        <span class="result-value" style="color: #667eea;">${formatTimeMinutes(runner1_2_3Total)}</span>
+                    </div>
+                </div>
+                <div style="border-top: 2px solid #dee2e6; padding-top: 15px;">
+                    <div style="font-weight: bold; margin-bottom: 10px;">チーム合計タイム</div>
+                    <div style="font-size: 1.5em; font-weight: bold; color: #764ba2;">${formatTimeMinutes(totalTeamTime)}</div>
+                </div>
+            `;
+
+            // 結果セクションを表示
+            document.getElementById('results').classList.remove('hidden');
+        }
+
+        function formatTime(seconds) {
+            if (seconds === 0) return '0.00秒';
+            return `${seconds.toFixed(2)}秒`;
+        }
+
+        function formatTimeMinutes(seconds) {
+            if (seconds === 0) return '0分00.00秒';
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes}分${remainingSeconds.toFixed(2).padStart(5, '0')}秒`;
+        }
+
+        // Enterキーで計算実行
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculateResults();
+            }
+        });
+
+        // リアルタイム計算（オプション）
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', function() {
+                // すべての入力が埋まっている場合は自動計算
+                const allInputs = document.querySelectorAll('input[type="number"]');
+                const filledInputs = Array.from(allInputs).filter(input => input.value !== '');
+                if (filledInputs.length === allInputs.length) {
+                    calculateResults();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
